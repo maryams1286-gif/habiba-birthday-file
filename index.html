@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" type="text/css" href="c.dream project.css">
+  
+	<style>
+   
+    /* (same styles as before) */
+    :root{
+      --bg:#FFF7F0; --card:#ffffff; --accent:#D2691E; --text:#3a2b2b; --rose:#FF6FA3;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; background: radial-gradient(circle at 10% 20%, #FFF1F3 0%, var(--bg) 40%), linear-gradient(180deg,#FFF 0%, #FFF7F0 100%); color:var(--text)}
+    .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:32px}
+    .card{width:920px;max-width:96vw;background:var(--card);border-radius:20px;box-shadow:0 10px 30px rgba(50,30,20,0.12);padding:28px;display:grid;grid-template-columns:420px 1fr;gap:8px;align-items:center}
+    .left{display:flex;flex-direction:column;align-items:center;gap:16px}
+    .cake-stage{position:relative;width:360px;height:280px;display:flex;align-items:flex-end;justify-content:center}
+    .cake{width:260px;position:relative}
+    .layer{height:56px;border-radius:16px;display:block;position:relative;margin:6px 0}
+    .layer.choco{background:linear-gradient(180deg,#6b3a26,#5b2e1f);height:66px}
+    .layer.frost{background:linear-gradient(180deg,#fff,#ffecec);height:36px;margin-top:-18px;z-index:3}
+    .sprinkles{position:absolute;left:20px;right:20px;top:6px;height:26px;display:flex;gap:8px;align-items:center;justify-content:center}
+    .sprinkle{width:6px;height:12px;border-radius:3px;transform:rotate(-30deg)}
+    .plate{width:320px;height:26px;border-radius:50%/60%;background:linear-gradient(90deg,#fff,#f0ecec);position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);box-shadow:0 6px 14px rgba(0,0,0,0.08)}
+    .candles{position:absolute;top:-28px;left:50%;transform:translateX(-50%);display:flex;gap:12px}
+    .candle{width:12px;height:38px;border-radius:3px;background:linear-gradient(180deg,#fff,#ffdcdc);box-shadow:inset 0 2px 0 rgba(0,0,0,0.06);position:relative;display:flex;align-items:flex-start;justify-content:center}
+    .candle.strip{background:repeating-linear-gradient(180deg,brownn 0 6px,#ffdcdc 6px 12px)}
+    .flame{width:14px;height:18px;border-radius:50% 50% 40% 40%;background:radial-gradient(circle at 35% 25%, #fff8a6 0%, #ffd45a 15%, #ff7c1a 55%, transparent 56%);position:absolute;top:-10px;filter:drop-shadow(0 6px 6px rgba(255,120,60,0.18));animation:flicker 1.2s infinite}
+    @keyframes flicker{0%{transform:translateY(0) scaleY(1)}50%{transform:translateY(2px) scaleY(1.05)}100%{transform:translateY(0) scaleY(1)}}
+    .right{padding:8px 6px}
+    h1{margin:0 0 6px;font-size:28px;letter-spacing:-0.4px}
+    .sub{color:#7a5d5d;margin-bottom:16px}
+    .wishes{background:linear-gradient(180deg,#fff,#fff9fb);border-radius:12px;padding:16px;box-shadow:0 6px 18px rgba(120,60,80,0.04)}
+    .wish-text{font-size:16px;line-height:1.5;margin:0}
+    .controls{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+    .btn{padding:10px 14px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+    .btn.rose{background:var(--rose)}
+    canvas.confetti{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+    .small{font-size:13px;color:#8a6d6d;margin-top:12px}
+    @media(max-width:880px){.card{grid-template-columns:1fr;gap:12px}.left{order:2}.right{order:1}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" id="card">
+      <canvas class="confetti" id="confetti" width="900" height="600" aria-hidden="true"></canvas>
+
+      <div class="left">
+        <div class="cake-stage" aria-hidden="true">
+          <div class="cake" id="cake">
+            <div class="layer choco"></div>
+            <div class="layer frost"><div class="sprinkles" id="sprinkles"></div></div>
+            <div class="layer choco"></div>
+            <div class="layer frost"></div>
+            <div class="candles" id="candles">
+              <div class="candle"><div class="flame"></div></div>
+              <div class="candle strip"><div class="flame"></div></div>
+              <div class="candle"><div class="flame"></div></div>
+            </div>
+            </div>
+            <div class="plate"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="right">
+        <h1 id="title">Happy Birthday, Habiba api! 🎂</h1>
+        <div class="sub">A little web-gift made with love — open this page to celebrate 🎉</div>
+
+        <div class="wishes">
+          <p class="wish-text" id="wish">Habiba api, wishing you the happiest birthday! May this special year bring you endless joy, success, and memories as bright as your smile. 💖</p>
+        </div>
+
+        <div class="controls">
+          <button class="btn" id="blowBtn">Blow Candles</button>
+          <button class="btn rose" id="musicBtn">Play Music 🎶</button>
+        </div>
+
+        <div class="small">Made just for you 💕</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio file (you can replace with any mp3 link you like) -->
+  <audio id="music" src="https://www2.cs.uic.edu/~i101/SoundFiles/StarWars60.wav"></audio>
+
+  <script>
+    // Sprinkles
+    const sprinklesEl = document.getElementById('sprinkles');
+    const colors = ['#FFD700','#FF6FA3','#66CDAA','#7FFFD4','#FF8C00','#B22222'];
+    for(let i=0;i<12;i++){
+      const s=document.createElement('div');
+      s.className='sprinkle';
+      s.style.background=colors[i%colors.length];
+      s.style.transform=`rotate(${(Math.random()*60)-30}deg)`;
+      s.style.width=`${6 + Math.round(Math.random()*6)}px`;
+      s.style.height=`${8 + Math.round(Math.random()*12)}px`;
+      sprinklesEl.appendChild(s);
+    }
+
+    // Blow candles
+    const blowBtn = document.getElementById('blowBtn');
+    blowBtn.addEventListener('click', ()=>{
+      document.querySelectorAll('.flame').forEach(f=>f.style.opacity=0);
+      setTimeout(()=>document.querySelectorAll('.flame').forEach(f=>f.style.opacity=1),2500);
+      burstConfetti();
+    });
+
+    // Music play/pause
+    const music = document.getElementById('music');
+    const musicBtn = document.getElementById('musicBtn');
+    let playing = false;
+    musicBtn.addEventListener('click', ()=>{
+      if(!playing){
+        music.play();
+        musicBtn.textContent = "Pause Music ⏸️";
+      } else {
+        music.pause();
+        musicBtn.textContent = "Play Music 🎶";
+      }
+      playing = !playing;
+    });
+  // Confetti
+    const confettiCanvas = document.getElementById('confetti');
+    const ctx = confettiCanvas.getContext('2d');
+    let confettiPieces = [];
+    function resizeCanvas(){
+      confettiCanvas.width = confettiCanvas.clientWidth * devicePixelRatio;
+      confettiCanvas.height = confettiCanvas.clientHeight * devicePixelRatio;
+      ctx.scale(devicePixelRatio, devicePixelRatio);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function createPiece(x){
+      return {
+        x:x || Math.random()*confettiCanvas.clientWidth,
+        y: -10 - Math.random()*40,
+        w:6+Math.random()*10,
+        h:8+Math.random()*12,
+        rot:Math.random()*360,
+        speed:1+Math.random()*3,
+        drag:0.01 + Math.random()*0.02,
+        color: colors[Math.floor(Math.random()*colors.length)],
+        tilt:Math.random()*0.5
+      }
+    }
+    function burstConfetti(){
+      for(let i=0;i<80;i++) confettiPieces.push(createPiece());
+      if(!animating) startAnim();
+    }
+    function draw(){
+      ctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);
+      confettiPieces.forEach((p,i)=>{
+        p.y += p.speed;
+        p.x += Math.sin((p.y+p.rot)/20)*1.2;
+        p.rot += p.tilt;
+        p.speed += p.drag;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot * Math.PI/180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+        ctx.restore();
+        if(p.y > confettiCanvas.clientHeight + 40) confettiPieces.splice(i,1);
+      });
+    }
+    let animating=false;
+    function loop(){
+      animating = true;
+      draw();
+      if(confettiPieces.length>0) requestAnimationFrame(loop); else animating=false;
+    }
+    function startAnim(){ if(!animating) requestAnimationFrame(loop); }
+    setTimeout(()=>burstConfetti(),700);
+  </script>
+</body> 
+<body>
+  <h1>Kismat se bas 1 hi gilah h ❤️ <br/> K to zra dair se mila h ❤️ </h1>
+<br/>
+<br/>
+<h1>I just wanted to say happy birthday to you  </h1><br/>
+ <div class="main" >
+      <div class="row1"> Welcome Habiba api"❤️" </div>
+      <div class="row2" style="background-color: deeppink;">Happy Birthday To You"❤️""❤️"</div>
+      <div class="row3">
+<div class="row3c1" style="background-color: blue;" align="center">"Happy</div>
+<div class="row3c1" style="background-color: bisque;" align="center">Birthday</div>
+<div class="row3c1" style="background-color: lightblue;"  align="center">To</div>
+<div class="row3c1" style="background-color: yellow;" align="center">You</div>
+<div class="row3c1" style="background-color: lightblue ;" align="center">api</div>
+      </div>     
+
+       <div >
+         <img src="wishes.jpg.png" alt="My Picture" width="142px" height="142px" flout="left">
+         <img src="bithday.jpg.jpeg" alt="My Picture" width="142px" height="142px" flout="left">
+        <img src="smile.jpg.jpeg" alt="My Picture" width="142px" height="142px" flout="left">
+        <img src="wish.jpg.png" alt="My Picture" width="142px" height="142px" flout="left">
+         <img src="wish you.jpg.png" alt="My Picture" width="142px" height="142px" flout="left">
+         <img src="cake.jpg.png" alt="My Picture" width="142px" height="142px" flout="left">
+          <img src="b cake.jpg.png" alt="My Picture" width="120px" height="142px" flout="left">
+         
+       </div>
+       <div>
+         <img src="cake3.jpg.png" alt="My Picture" width="142px" height="142px" flout="left">
+         <img src="forypu.jpg.png" alt="My Picture" width="142px" height="142px" flout="left">
+         <img src="hello.jpeg" alt="My Picture" width="142px" height="142px" flout="left">
+         <img src="hey.jpg.png" alt="My Picture" width="142px" height="142px" flout="left">
+         <img src="bithday.jpg.jpeg" alt="My Picture" width="142px" height="142px" flout="left">
+         <img src="wishes.jpg.png" alt="My Picture" width="142px" height="142px" flout="left">
+         <img src="hello.jpeg" alt="My Picture" width="120px" height="142px" flout="left">
+       </div>
+      <div>
+         <img src="ASHIRWAT.JPG.png" alt="My Picture" width="142px" height="143px" flout="left">
+         <img src="b flower.jpg.png" alt="My Picture" width="142px" height="143px" flout="left">
+         <img src="baloon.jpg.png" alt="My Picture" width="142px" height="143px" flout="left">
+         <img src="tedy.jpg.png" alt="My Picture" width="142px" height="143px" flout="left">
+         <img src="pink.jpg.png" alt="My Picture" width="142px" height="143px" flout="left">
+         <img src="forypu.jpg.png" alt="My Picture" width="142px" height="143px" flout="left">
+         <img src="bithday.jpg.jpeg" alt="My Picture" width="120px" height="143px" flout="left">
+
+      </div>
+      </div>
+    </div>
+    <div>
+      <div class="cake"></div>
+
+    </div>
+ <div class="row6">
+ <p>     <h1>   May this world become a heaven for you.❤️
+</h1></p>
+ <h2><u bgcolor="blue">Happy Birthday to my beautiful cousin! May your dreams shine as bright as your smile and may your heart always be full of love.<br/>
+  <br/>
+ Happy Birthday, api❤️ You deserve the best of everything always.❤️</u><h2/>
+ </div>
+
+
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p >❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+<p>❤️</p><h1>Happy Birthday Api ❤️ </h1>
+
+<h1>✨ "May Allah bless you, Habiba api, with endless joy, strong faith, good health, and countless barakah in your life. Ameen."</h1><br/>
+<h1>✨ "Happy Birthday, Habiba api! May this year bring you closer to your dreams, and may Allah’s mercy shine upon you always."</h1><br/>
+<h1>✨ "On your special day, Habiba api, I pray Allah grants you a heart full of peace, a mind full of wisdom, and a life full of blessings."</h1><br/>
+
+
+    <div class="main" >
+     	<div class="row1"> Welcome Habiba api"❤️" </div>
+     	<div class="row2" style="background-color: deeppink;">Happy Birthday To You"❤️""❤️"</div>
+     	<div class="row3">
+<div class="row3c1" style="background-color: blue;" align="center">"Happy</div>
+<div class="row3c1" style="background-color: bisque;" align="center">Birthday</div>
+<div class="row3c1" style="background-color: lightblue;"  align="center">To</div>
+<div class="row3c1" style="background-color: yellow;" align="center">You</div>
+<div class="row3c1" style="background-color: lightblue ;" align="center">api</div>
+     	</div>     
+
+       <div >
+         <img src="wishes.jpg.png" alt="My Picture" width="142px" height="142px" flout="left">
+         <img src="bithday.jpg.jpeg" alt="My Picture" width="142px" height="142px" flout="left">
+        <img src="smile.jpg.jpeg" alt="My Picture" width="142px" height="142px" flout="left">
+        <img src="wish.jpg.png" alt="My Picture" width="142px" height="142px" flout="left">
+         <img src="wish you.jpg.png" alt="My Picture" width="142px" height="142px" flout="left">
+         <img src="cake.jpg.png" alt="My Picture" width="142px" height="142px" flout="left">
+          <img src="b cake.jpg.png" alt="My Picture" width="120px" height="142px" flout="left">
+         
+       </div>
+       <div>
+         <img src="cake3.jpg.png" alt="My Picture" width="142px" height="142px" flout="left">
+         <img src="forypu.jpg.png" alt="My Picture" width="142px" height="142px" flout="left">
+         <img src="hello.jpeg" alt="My Picture" width="142px" height="142px" flout="left">
+         <img src="hey.jpg.png" alt="My Picture" width="142px" height="142px" flout="left">
+         <img src="bithday.jpg.jpeg" alt="My Picture" width="142px" height="142px" flout="left">
+         <img src="wishes.jpg.png" alt="My Picture" width="142px" height="142px" flout="left">
+         <img src="hello.jpeg" alt="My Picture" width="120px" height="142px" flout="left">
+       </div>
+     	<div>
+         <img src="ASHIRWAT.JPG.png" alt="My Picture" width="142px" height="143px" flout="left">
+         <img src="b flower.jpg.png" alt="My Picture" width="142px" height="143px" flout="left">
+         <img src="baloon.jpg.png" alt="My Picture" width="142px" height="143px" flout="left">
+         <img src="tedy.jpg.png" alt="My Picture" width="142px" height="143px" flout="left">
+         <img src="pink.jpg.png" alt="My Picture" width="142px" height="143px" flout="left">
+         <img src="forypu.jpg.png" alt="My Picture" width="142px" height="143px" flout="left">
+         <img src="bithday.jpg.jpeg" alt="My Picture" width="120px" height="143px" flout="left">
+
+      </div>
+      </div>
+    </div>
+    <div>
+      <div class="cake"></div>
+
+    </div>
+ <div class="row6">
+ <p>     <h1>   May this world become a heaven for you.❤️
+</h1></p>
+ <h2><u bgcolor="blue">Happy Birthday to my beautiful cousin! May your dreams shine as bright as your smile and may your heart always be full of love.<br/>
+  <br/>
+ Happy Birthday, api❤️ You deserve the best of everything always.❤️</u><h2/>
+ </div>
+
+
+
+
+ 
+</body>
+</html>
+    
+
+  
